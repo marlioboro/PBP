@@ -105,7 +105,8 @@ class ExperienceRolePermissionTests(ExperienceAPITestCase):
         self.assertEqual(self.refresh().title, 'RISTEK Fasilkom UI')
 
     def test_visitor_cannot_write(self):
-        self.assert_write_denied(status.HTTP_403_FORBIDDEN)
+        # Tanpa kredensial: 401 dari TokenAuthentication (Tugas 9).
+        self.assert_write_denied(status.HTTP_401_UNAUTHORIZED)
 
     def test_regular_user_cannot_write(self):
         self.as_user(self.regular)
@@ -196,7 +197,7 @@ class ExperienceValidationTests(ExperienceAPITestCase):
 class ExperienceStarTests(ExperienceAPITestCase):
     def test_visitor_cannot_star(self):
         response = self.client.post(self.star_url)
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEqual(self.experience.starred_by.count(), 0)
 
     def test_regular_user_can_star_and_unstar(self):

@@ -56,8 +56,9 @@ class TokenAuthAPITests(APITestCase):
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION=f"Token {self.obtain_token('regular')}")
         self.assertEqual(client.post(self.projects_url, self.payload, format='json').status_code, 403)
+        # Token yang tidak dikenal/dicabut dibalas 401 supaya Flutter minta login ulang.
         client.credentials(HTTP_AUTHORIZATION='Token tidak-valid')
-        self.assertEqual(client.post(self.projects_url, self.payload, format='json').status_code, 403)
+        self.assertEqual(client.post(self.projects_url, self.payload, format='json').status_code, 401)
         self.assertFalse(Project.objects.exists())
 
     def test_logout_revokes_token(self):

@@ -78,7 +78,7 @@ class PortfolioAPITest(TestCase):
 
     def test_only_owner_can_create_project(self):
         url = reverse('api:project-list')
-        self.assertEqual(self.post_json(url, self.project_payload).status_code, 403)
+        self.assertEqual(self.post_json(url, self.project_payload).status_code, 401)
         for user in (self.regular, self.editor):
             self.client.force_login(user)
             self.assertEqual(self.post_json(url, self.project_payload).status_code, 403)
@@ -113,7 +113,7 @@ class PortfolioAPITest(TestCase):
 
     def test_non_owner_cannot_update_or_delete_project(self):
         url = reverse('api:project-detail', args=[self.project.id])
-        self.assertEqual(self.patch_json(url, {'title': 'Nope'}).status_code, 403)
+        self.assertEqual(self.patch_json(url, {'title': 'Nope'}).status_code, 401)
         for user in (self.regular, self.editor):
             self.client.force_login(user)
             self.assertEqual(self.patch_json(url, {'title': 'Nope'}).status_code, 403)
@@ -123,7 +123,7 @@ class PortfolioAPITest(TestCase):
 
     def test_project_star_requires_login_and_toggles_current_user(self):
         url = reverse('api:project-star', args=[self.project.id])
-        self.assertEqual(self.client.post(url).status_code, 403)
+        self.assertEqual(self.client.post(url).status_code, 401)
         self.client.force_login(self.regular)
         self.assertEqual(self.client.get(url).status_code, 405)
         first = self.post_json(url, {'user_id': self.owner.id})
@@ -168,7 +168,7 @@ class PortfolioAPITest(TestCase):
     def test_editor_can_patch_experience_but_not_create_or_delete(self):
         list_url = reverse('api:experience-list')
         detail_url = reverse('api:experience-detail', args=[self.experience.id])
-        self.assertEqual(self.post_json(list_url, self.experience_payload).status_code, 403)
+        self.assertEqual(self.post_json(list_url, self.experience_payload).status_code, 401)
         self.client.force_login(self.regular)
         self.assertEqual(self.patch_json(detail_url, {'title': 'Nope'}).status_code, 403)
         self.client.force_login(self.editor)
@@ -181,7 +181,7 @@ class PortfolioAPITest(TestCase):
 
     def test_owner_can_delete_experience_and_regular_can_star(self):
         star_url = reverse('api:experience-star', args=[self.experience.id])
-        self.assertEqual(self.client.post(star_url).status_code, 403)
+        self.assertEqual(self.client.post(star_url).status_code, 401)
         self.client.force_login(self.regular)
         self.assertEqual(self.client.post(star_url).json()['star_count'], 1)
         self.assertEqual(self.client.post(star_url).json()['star_count'], 0)
