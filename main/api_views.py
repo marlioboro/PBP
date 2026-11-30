@@ -14,9 +14,11 @@ from main.serializers import ExperienceSerializer, ProjectSerializer
 
 
 # Halaman web memakai session (dengan CSRF), aplikasi Flutter memakai token.
-# SessionAuthentication sengaja ditaruh pertama supaya respons untuk
-# pengunjung tanpa login tetap 403 seperti aturan Tugas 6.
-PORTFOLIO_AUTHENTICATION = [SessionAuthentication, TokenAuthentication]
+# TokenAuthentication ditaruh pertama supaya request tanpa kredensial atau
+# dengan token yang sudah dicabut dibalas 401 (lengkap dengan header
+# WWW-Authenticate). Flutter memakai 401 itu untuk menghapus sesi dan meminta
+# login ulang. Akun yang sudah login tapi tidak punya izin tetap dapat 403.
+PORTFOLIO_AUTHENTICATION = [TokenAuthentication, SessionAuthentication]
 
 
 @api_view(['GET', 'HEAD', 'POST'])
